@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賃貸・分譲購入 比較シミュレーター</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 20px;
+        }
+        .card.rent h2 {
+            border-left: 5px solid #3498db;
+            color: #3498db;
+        }
+        .card.buy h2 {
+            border-left: 5px solid #e67e22;
+            color: #e67e22;
+        }
+        h2 {
+            margin-top: 0;
+            padding-left: 10px;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #a0aec0;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        button {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+        button:hover {
+            background-color: #1a252f;
+        }
+        .result-container {
+            margin-top: 30px;
+            display: none;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 30px;
+        }
+        .result-title {
+            text-align: center;
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 768px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .result-box {
+            padding: 20px;
+            border-radius: 6px;
+            color: #fff;
+        }
+        .result-box.rent {
+            background-color: #3498db;
+        }
+        .result-box.buy {
+            background-color: #e67e22;
+        }
+        .result-box h3 {
+            margin-top: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+        .result-item {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        .result-total {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            background: rgba(0,0,0,0.1);
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .error-msg {
+            color: #e53e3e;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>賃貸・分譲購入 比較シミュレーター</h1>
+    
+    <div class="grid">
+        <!-- 賃貸の条件 -->
+        <div class="card rent">
+            <h2>賃貸の条件</h2>
+            <div class="form-group">
+                <label for="rent">家賃（万円 / 月）</label>
+                <input type="number" id="rent" value="10" step="0.1">
+            </div>
+            <div class="form-group">
+                <label for="rent_years">入居年数（年）</label>
+                <input type="number" id="rent_years" value="35">
+            </div>
+        </div>
+        
+        <!-- 分譲購入の条件 -->
+        <div class="card buy">
+            <h2>分譲購入の条件</h2>
+            <div class="form-group">
+                <label for="price">物件価格（万円）</label>
+                <input type="number" id="price" value="4500">
+            </div>
+            <div class="form-group">
+                <label for="down_payment">頭金（万円）</label>
+                <input type="number" id="down_payment" value="500">
+            </div>
+            <div class="form-group">
+                <label for="loan_years">支払い年数（年）</label>
+                <input type="number" id="loan_years" value="35">
+            </div>
+            <div class="form-group">
+                <label for="annual_rate">年利（％）</label>
+                <input type="number" id="annual_rate" value="1.5" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="maint_fee">管理費・積立金（万円 / 月）</label>
+                <input type="number" id="maint_fee" value="3" step="0.1">
+            </div>
+        </div>
+    </div>
+    
+    <div id="error" class="error-msg"></div>
+
+    <div class="btn-container">
+        <button onclick="calculateComparison()">比較計算する</button>
+    </div>
+    
+    <!-- 計算結果表示 -->
+    <div id="results" class="result-container">
+        <div class="result-title">【 シミュレーション結果 】</div>
+        <div class="result-grid">
+            <div class="result-box rent">
+                <h3>賃貸ケース</h3>
+                <div class="result-item" id="res_rent_msg"></div>
+                <div class="result-total" id="res_rent_total"></div>
+            </div>
+            <div class="result-box buy">
+                <h3>分譲購入ケース</h3>
+                <div class="result-item" id="res_buy_loan_msg"></div>
+                <div class="result-item" id="res_buy_monthly"></div>
+                <div class="result-total" id="res_buy_total"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateComparison() {
+    const errorDiv = document.getElementById('error');
+    const resultsDiv = document.getElementById('results');
+    errorDiv.style.display = 'none';
+    
+    try {
+        // --- 1. 値の取得とバリデーション ---
+        const rent = parseFloat(document.getElementById('rent').value);
+        const rentYears = parseFloat(document.getElementById('rent_years').value);
+        
+        const price = parseFloat(document.getElementById('price').value);
+        const downPayment = parseFloat(document.getElementById('down_payment').value);
+        const loanYears = parseFloat(document.getElementById('loan_years').value);
+        const annualRate = parseFloat(document.getElementById('annual_rate').value);
+        const maintFee = parseFloat(document.getElementById('maint_fee').value);
+        
+        if (isNaN(rent) || isNaN(rentYears) || isNaN(price) || isNaN(downPayment) || isNaN(loanYears) || isNaN(annualRate) || isNaN(maintFee)) {
+            throw new Error("すべての項目に数値を入力してください。");
+        }
+        
+        if (rentYears <= 0 || loanYears <= 0) {
+            throw new Error("年数は0より大きい値を入力してください。");
+        }
+        
+        const principal = price - downPayment;
+        if (principal < 0) {
+            throw new Error("頭金が購入価格を上回っています。");
+        }
+        
+        // --- 2. 賃貸の計算 ---
+        const totalRentPayment = rent * 12 * rentYears;
+        
+        // --- 3. 購入の計算 ---
+        let monthlyLoanPayment = 0;
+        if (annualRate > 0) {
+            const monthlyRate = (annualRate / 100) / 12;
+            const totalMonths = loanYears * 12;
+            const temp = Math.pow(1 + monthlyRate, totalMonths);
+            monthlyLoanPayment = principal * (monthlyRate * temp) / (temp - 1);
+        } else {
+            monthlyLoanPayment = principal / (loanYears * 12);
+        }
+        
+        const monthlyBuyCost = monthlyLoanPayment + maintFee;
+        const totalBuyPayment = (monthlyBuyCost * loanYears * 12) + downPayment;
+        
+        // --- 4. 結果の描画 ---
+        document.getElementById('res_rent_msg').innerHTML = `月額家賃: ${rent.toLocaleString()} 万円<br>入居期間: ${rentYears} 年`;
+        document.getElementById('res_rent_total').innerHTML = `総支払額: ${totalRentPayment.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} 万円`;
+        
+        document.getElementById('res_buy_loan_msg').innerHTML = `借入金: ${principal.toLocaleString()} 万円<br>(金利: ${annualRate}% / ${loanYears}年返済)`;
+        document.getElementById('res_buy_monthly').innerHTML = `毎月の支払額: ${monthlyBuyCost.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} 万円/月<br><small>(うちローン返済: ${monthlyLoanPayment.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} 万円)</small>`;
+        document.getElementById('res_buy_total').innerHTML = `総支払額: ${totalBuyPayment.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} 万円`;
+        
+        resultsDiv.style.display = 'block';
+        
+    } catch (e) {
+        errorDiv.innerText = e.message;
+        errorDiv.style.display = 'block';
+        resultsDiv.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
